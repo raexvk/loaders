@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GridLoader Demo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      background: #0a0a0a;
+      color: #a0a0a0;
+      min-height: 100vh;
+      padding: 3rem 1rem;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 400;
+      margin-bottom: 0.4rem;
+      color: #e0e0e0;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #555;
+      margin-bottom: 3rem;
+      font-size: 0.8rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1.5rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding: 2rem 1rem;
+      background: #111;
+      border: 1px solid #222;
+    }
+
+    .card-label {
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: #555;
+      letter-spacing: 0.08em;
+    }
+
+    #root { display: contents; }
+  </style>
+</head>
+<body>
+  <h1>react-grid-loader</h1>
+  <p class="subtitle">3x3 grid loader / 10 variants</p>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const VARIANTS = [
+      "spiral", "wave", "pulse", "cascade", "snake",
+      "rain", "heartbeat", "clockwise", "checkerboard", "random"
+    ];
+
+    const ORDER_MAPS = {
+      spiral: [0,1,2,7,8,3,6,5,4],
+      wave: [0,1,2,1,2,3,2,3,4],
+      pulse: [2,1,2,1,0,1,2,1,2],
+      cascade: [0,1,2,3,4,5,6,7,8],
+      snake: [0,1,2,5,4,3,6,7,8],
+      rain: [0,0.7,0.3,0.2,0.9,0.5,0.4,1.1,0.7],
+      heartbeat: [2,1,2,1,0,1,2,1,2],
+      clockwise: [0,1,2,7,0,3,6,5,4],
+      checkerboard: [0,1,0,1,0,1,0,1,0],
+    };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function getDelays(variant, speed) {
+      if (variant === "random") {
+        const indices = shuffle([0,1,2,3,4,5,6,7,8]);
+        return indices.map(o => (o / 8) * speed * 0.8);
+      }
+      const orders = ORDER_MAPS[variant];
+      const max = Math.max(...orders);
+      if (max === 0) return new Array(9).fill(0);
+      return orders.map(o => (o / max) * speed * 0.8);
+    }
+
+    const style = document.createElement("style");
+    style.textContent = `
+      .gridloader-square {
+        animation-iteration-count: infinite;
+        animation-fill-mode: both;
+        animation-timing-function: steps(1, end);
+      }
+      .gridloader-spiral, .gridloader-wave, .gridloader-cascade,
+      .gridloader-snake, .gridloader-rain, .gridloader-checkerboard,
+      .gridloader-random, .gridloader-pulse {
+        animation-name: gridloader-blink;
+        opacity: 0.08;
+      }
+      .gridloader-heartbeat {
+        animation-name: gridloader-doubleblink;
+        opacity: 0.08;
+      }
+      .gridloader-clockwise {
+        animation-name: gridloader-trail;
+        opacity: 0.08;
+      }
+      @keyframes gridloader-blink {
+        0%, 100% { opacity: 0.08; }
+        30%, 60% { opacity: 1; }
+      }
+      @keyframes gridloader-doubleblink {
+        0%, 100% { opacity: 0.08; }
+        20%, 30% { opacity: 1; }
+        35%, 45% { opacity: 0.08; }
+        50%, 60% { opacity: 1; }
+      }
+      @keyframes gridloader-trail {
+        0%, 100% { opacity: 0.08; }
+        20%, 70% { opacity: 1; }
+        75% { opacity: 0.4; }
+        85% { opacity: 0.15; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    function GridLoader({ variant = "spiral", color = "#ffffff", size = 40, speed = 1.2, gap = 4 }) {
+      const delays = React.useMemo(() => getDelays(variant, speed), [variant, speed]);
+      const sq = (size - gap * 2) / 3;
+
+      return (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: `repeat(3, ${sq}px)`,
+            gridTemplateRows: `repeat(3, ${sq}px)`,
+            gap: `${gap}px`,
+            width: `${size}px`,
+            height: `${size}px`,
+          }}
+        >
+          {delays.map((delay, i) => (
+            <div
+              key={i}
+              className={`gridloader-square gridloader-${variant}`}
+              style={{
+                backgroundColor: color,
+                borderRadius: 0,
+                animationDuration: `${speed}s`,
+                animationDelay: `${delay}s`,
+              }}
+            />
+          ))}
+        </div>
+      );
+    }
+
+    function App() {
+      return (
+        <div className="grid">
+          {VARIANTS.map(v => (
+            <div className="card" key={v}>
+              <GridLoader variant={v} size={36} speed={1.2} gap={4} />
+              <span className="card-label">{v}</span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

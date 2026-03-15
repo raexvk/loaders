@@ -1,0 +1,80 @@
+/* Base square styles — terminal aesthetic: sharp on/off, no smooth scaling */
+.gridloader-square {
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: steps(1, end);
+}
+
+/* Default blink — used by most variants */
+.gridloader-spiral,
+.gridloader-wave,
+.gridloader-cascade,
+.gridloader-snake,
+.gridloader-rain,
+.gridloader-checkerboard,
+.gridloader-random {
+  animation-name: gridloader-blink;
+  opacity: 0.08;
+}
+
+/* Pulse — sharp snap from center */
+.gridloader-pulse {
+  animation-name: gridloader-blink;
+  opacity: 0.08;
+}
+
+/* Heartbeat — double blink */
+.gridloader-heartbeat {
+  animation-name: gridloader-doubleblink;
+  opacity: 0.08;
+}
+
+/* Clockwise — sharp trail */
+.gridloader-clockwise {
+  animation-name: gridloader-trail;
+  opacity: 0.08;
+}
+
+/* ---- Keyframes ---- */
+
+/* Sharp on/off blink — like a terminal cursor */
+@keyframes gridloader-blink {
+  0%, 100% {
+    opacity: 0.08;
+  }
+  30%, 60% {
+    opacity: 1;
+  }
+}
+
+/* Double blink — two quick flashes */
+@keyframes gridloader-doubleblink {
+  0%, 100% {
+    opacity: 0.08;
+  }
+  20%, 30% {
+    opacity: 1;
+  }
+  35%, 45% {
+    opacity: 0.08;
+  }
+  50%, 60% {
+    opacity: 1;
+  }
+}
+
+/* Trail — stays on longer, fades in discrete steps */
+@keyframes gridloader-trail {
+  0%, 100% {
+    opacity: 0.08;
+  }
+  20%, 70% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.4;
+  }
+  85% {
+    opacity: 0.15;
+  }
+}

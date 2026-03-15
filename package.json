@@ -1,0 +1,53 @@
+{
+  "name": "react-grid-loader",
+  "version": "1.0.0",
+  "description": "A customizable 3x3 grid loader component for React with 10 animation patterns",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./styles.css": "./dist/index.css"
+  },
+  "files": [
+    "dist",
+    "registry"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "build:registry": "npx tsx scripts/build-registry.ts",
+    "dev": "tsup --watch"
+  },
+  "keywords": [
+    "react",
+    "loader",
+    "spinner",
+    "grid",
+    "animation",
+    "loading"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "react": ">=17.0.0",
+    "react-dom": ">=17.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
+}
